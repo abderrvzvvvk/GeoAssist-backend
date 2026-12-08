@@ -17,7 +17,7 @@ const interventionSchema = new mongoose.Schema({
 
     statut: {
         type: String,
-        enum: ["EN_ATTENTE", "EN_COURS", "TERMINEE"],
+        enum: ["EN_ATTENTE", "AFFECTEE", "EN_COURS", "TERMINEE"],
         default: "EN_ATTENTE",
         required: true,
     },
@@ -87,7 +87,7 @@ const interventionSchema = new mongoose.Schema({
         {
             statut: {
                 type: String,
-                enum: ["EN_ATTENTE", "EN_COURS", "TERMINEE"],
+                enum: ["EN_ATTENTE", "AFFECTEE", "EN_COURS", "TERMINEE"],
                 required: true,
             },
 
