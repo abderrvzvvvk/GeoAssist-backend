@@ -5,6 +5,7 @@ const cookieParser = require("cookie-parser");
 const errorHandler = require("./middlewares/errorHandler")
 const authRoutes = require("./routes/auth.routes");
 const secteurRoutes = require("./routes/secteur.routes");
+const siteRoutes = require("./routes/site.routes");
 
 const app = express();
 
@@ -31,6 +32,8 @@ app.use("/api/auth", authRoutes);
 // secteur route
 app.use("/api/secteurs", secteurRoutes);
 
+// site route
+app.use("/api/sites", siteRoutes);
 
 // Global Error Handler
 app.use(errorHandler);
