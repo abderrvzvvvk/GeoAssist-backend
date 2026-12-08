@@ -2,8 +2,9 @@
 const express = require("express");
 const cors = require("cors");
 const cookieParser = require("cookie-parser");
+const errorHandler = require("./middlewares/errorHandler")
 const authRoutes = require("./routes/auth.routes");
-const errorHandler = require("./middlewares/errorHandler");
+const secteurRoutes = require("./routes/secteur.routes");
 
 const app = express();
 
@@ -26,6 +27,9 @@ app.get("/", (req, res) => {
 
 // Auth routes
 app.use("/api/auth", authRoutes);
+
+// secteur route
+app.use("/api/secteurs", secteurRoutes);
 
 
 // Global Error Handler
