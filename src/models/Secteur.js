@@ -2,7 +2,15 @@
 const mongoose = require("mongoose");
 
 const secteurSchema = new mongoose.Schema({
-  nom: {
+  code: {
+    type: String,
+    required: true,
+    unique: true,
+    uppercase: true,
+    trim: true,
+  },
+
+  libelle: {
     type: String,
     required: true,
     trim: true,
