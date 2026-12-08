@@ -1,0 +1,92 @@
+
+const mongoose = require("mongoose");
+const siteRepository = require("../repositories/site.repository");
+const secteurRepository = require("../repositories/secteur.repository");
+
+const create = async (clientId, siteData) => {
+  if (!mongoose.isValidObjectId(clientId)) {
+    const error = new Error("Identifiant du client invalide");
+    error.statusCode = 400;
+    throw error;
+  }
+
+  const secteur = await secteurRepository.findById(siteData.secteur);
+
+  if (!secteur || !secteur.actif) {
+    const error = new Error("Secteur introuvable ou inactif");
+    error.statusCode = 404;
+    throw error;
+  }
+
+  return await siteRepository.create({
+    ...siteData,
+    client: clientId,
+  });
+};
+
+const getMySites = async (clientId) => {
+  return await siteRepository.findByClient(clientId);
+};
+
+const getById = async (siteId, clientId) => {
+  if (!mongoose.isValidObjectId(siteId)) {
+    const error = new Error("Identifiant du site invalide");
+    error.statusCode = 400;
+    throw error;
+  }
+
+  const site = await siteRepository.findById(siteId);
+
+  if (!site) {
+    const error = new Error("Site introuvable");
+    error.statusCode = 404;
+    throw error;
+  }
+
+  if (site.client._id.toString() !== clientId.toString()) {
+    const error = new Error("Accès refusé à ce site");
+    error.statusCode = 403;
+    throw error;
+  }
+
+  return site;
+};
+
+const update = async (siteId, clientId, updateData) => {
+  if (!mongoose.isValidObjectId(siteId)) {
+    const error = new Error("Identifiant du site invalide");
+    error.statusCode = 400;
+    throw error;
+  }
+
+  if (updateData.secteur) {
+    const secteur = await secteurRepository.findById(updateData.secteur);
+
+    if (!secteur || !secteur.actif) {
+      const error = new Error("Secteur introuvable ou inactif");
+      error.statusCode = 404;
+      throw error;
+    }
+  }
+
+  const site = await siteRepository.updateById(
+    siteId,
+    clientId,
+    updateData
+  );
+
+  if (!site) {
+    const error = new Error("Site introuvable ou vous n'êtes pas autorisé à le modifier");
+    error.statusCode = 404;
+    throw error;
+  }
+
+  return site;
+};
+
+module.exports = {
+  create,
+  getMySites,
+  getById,
+  update,
+};
