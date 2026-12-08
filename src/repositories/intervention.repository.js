@@ -1,0 +1,135 @@
+
+const Intervention = require("../models/Intervention");
+
+const create = async (interventionData) => {
+    return await Intervention.create(interventionData);
+};
+
+const findById = async (id) => {
+    return await Intervention.findById(id)
+        .populate("client", "nom email telephone")
+        .populate("site")
+        .populate("secteur")
+        .populate("technicien", "nom email telephone")
+        .populate("historique.modifiePar", "nom role")
+        .populate("notes.auteur", "nom role");
+};
+
+const findByClient = async (clientId) => {
+    return await Intervention.find({ client: clientId })
+        .populate("site")
+        .populate("secteur")
+        .populate("technicien", "nom email telephone")
+        .sort({ dateCreation: -1 });
+};
+
+const findPending = async (secteurId) => {
+    return await Intervention.find({
+        statut: "EN_ATTENTE",
+        secteur: secteurId,
+        technicien: null,
+    })
+        .populate("site")
+        .populate("secteur")
+        .populate("client", "nom telephone")
+        .sort({ dateCreation: 1 });
+};
+
+const updateById = async (id, updateData) => {
+    return await Intervention.findByIdAndUpdate(id, updateData, {
+        new: true,
+        runValidators: true,
+    });
+};
+
+
+const takeCharge = async (id, technicienId) => {
+    return await Intervention.findOneAndUpdate(
+        {
+            _id: id,
+            statut: "EN_ATTENTE",
+            technicien: null,
+        },
+        {
+            $set: {
+                statut: "AFFECTEE",
+                technicien: technicienId,
+            },
+            $push: {
+                historique: {
+                    statut: "AFFECTEE",
+                    modifiePar: technicienId,
+                },
+            },
+        },
+        {
+            new: true,
+            runValidators: true,
+        }
+    );
+};
+
+const start = async (id, technicienId) => {
+    return await Intervention.findOneAndUpdate(
+        {
+            _id: id,
+            statut: "AFFECTEE",
+            technicien: technicienId,
+        },
+        {
+            $set: {
+                statut: "EN_COURS",
+                dateDebut: new Date(),
+            },
+            $push: {
+                historique: {
+                    statut: "EN_COURS",
+                    modifiePar: technicienId,
+                },
+            },
+        },
+        {
+            new: true,
+            runValidators: true,
+        }
+    );
+};
+
+const finish = async (id, technicienId) => {
+    return await Intervention.findOneAndUpdate(
+        {
+            _id: id,
+            statut: "EN_COURS",
+            technicien: technicienId,
+        },
+        {
+            $set: {
+                statut: "TERMINEE",
+                dateFin: new Date(),
+            },
+            $push: {
+                historique: {
+                    statut: "TERMINEE",
+                    modifiePar: technicienId,
+                },
+            },
+        },
+        {
+            new: true,
+            runValidators: true,
+        }
+    );
+};
+
+
+module.exports = {
+    create,
+    findById,
+    findByClient,
+    findPending,
+    updateById,
+    takeCharge,
+    start,
+    finish
+
+};
