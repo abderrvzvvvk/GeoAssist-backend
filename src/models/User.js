@@ -24,6 +24,11 @@ const userSchema = new mongoose.Schema(
             select: false,
         },
 
+        telephone: {
+            type: String,
+            trim: true,
+        },
+
         role: {
             type: String,
             required: true,
