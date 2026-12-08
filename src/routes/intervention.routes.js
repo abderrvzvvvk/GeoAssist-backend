@@ -1,0 +1,50 @@
+
+const express = require("express");
+const interventionController = require("../controllers/intervention.controller");
+const authenticate = require("../middlewares/authenticate");
+const authorizeRole = require("../middlewares/authorizeRole");
+const validate = require("../middlewares/validate");
+const interventionValidator = require("../validators/intervention.validator");
+
+const router = express.Router();
+
+router.use(authenticate);
+
+
+router.post(
+    "/",
+    authorizeRole("client"),
+    validate({ body: interventionValidator.create }),
+    interventionController.create
+);
+
+router.get(
+    "/:id",
+    authorizeRole("client", "technicien"),
+    validate({ params: interventionValidator.getById }),
+    interventionController.getById
+);
+
+router.patch(
+    "/:id/prise-en-charge",
+    authorizeRole("technicien"),
+    validate({ params: interventionValidator.getById }),
+    interventionController.takeCharge
+);
+
+router.patch(
+    "/:id/demarrer",
+    authorizeRole("technicien"),
+    validate({ params: interventionValidator.getById }),
+    interventionController.start
+);
+
+router.patch(
+    "/:id/terminer",
+    authorizeRole("technicien"),
+    validate({ params: interventionValidator.getById }),
+    interventionController.finish
+);
+
+
+module.exports = router;
