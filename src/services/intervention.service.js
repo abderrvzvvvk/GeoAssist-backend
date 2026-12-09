@@ -204,6 +204,16 @@ const addNote = async (interventionId, userId, role, contenu) => {
     });
 };
 
+const getHistory = async (interventionId, userId, role) => {
+
+    await getById(interventionId, userId, role);
+
+    const intervention =
+        await interventionRepository.findHistoryById(interventionId);
+
+    return intervention.historique;
+};
+
 
 module.exports = {
     create,
@@ -212,5 +222,6 @@ module.exports = {
     takeCharge,
     start,
     finish,
-    addNote
+    addNote,
+    getHistory
 };
