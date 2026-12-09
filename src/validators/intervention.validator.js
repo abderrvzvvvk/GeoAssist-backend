@@ -35,11 +35,13 @@ const addNote = Joi.object({
 
 const getNearby = Joi.object({
     radius: Joi.number()
-        .positive()
+        .min(0.1)
+        .max(50)
         .required()
         .messages({
             "number.base": "Le rayon doit être un nombre",
-            "number.positive": "Le rayon doit être positif",
+            "number.min": "Le rayon minimum est de 0.1 km",
+            "number.max": "Le rayon maximum est de 50 km",
             "any.required": "Le rayon est obligatoire",
         }),
 }).unknown(false);
