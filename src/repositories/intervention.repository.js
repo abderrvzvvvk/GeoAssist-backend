@@ -199,6 +199,68 @@ const findByFilters = async (filters) => {
         .sort({ dateCreation: -1 });
 };
 
+const getStatisticsByClient = async (clientId, dateDebut, dateFin) => {
+    const result = await Intervention.aggregate([
+        {
+            $match: {
+                client: clientId,
+                dateCreation: {
+                    $gte: dateDebut,
+                    $lte: dateFin,
+                },
+            },
+        },
+        {
+            $group: {
+                _id: null,
+                total: { $sum: 1 },
+
+                enAttente: {
+                    $sum: {
+                        $cond: [{ $eq: ["$statut", "EN_ATTENTE"] }, 1, 0],
+                    },
+                },
+
+                affectees: {
+                    $sum: {
+                        $cond: [{ $eq: ["$statut", "AFFECTEE"] }, 1, 0],
+                    },
+                },
+
+                enCours: {
+                    $sum: {
+                        $cond: [{ $eq: ["$statut", "EN_COURS"] }, 1, 0],
+                    },
+                },
+
+                terminees: {
+                    $sum: {
+                        $cond: [{ $eq: ["$statut", "TERMINEE"] }, 1, 0],
+                    },
+                },
+            },
+        },
+        {
+            $project: {
+                _id: 0,
+                total: 1,
+                enAttente: 1,
+                affectees: 1,
+                enCours: 1,
+                terminees: 1,
+            },
+        },
+    ]);
+
+    return result[0] || {
+        total: 0,
+        enAttente: 0,
+        affectees: 0,
+        enCours: 0,
+        terminees: 0,
+    };
+};
+
 
 module.exports = {
     create,
@@ -214,5 +276,6 @@ module.exports = {
     findActiveByTechnicien,
     findNearby,
     findByFilters,
+    getStatisticsByClient,
 
 };
