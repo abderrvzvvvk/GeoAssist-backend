@@ -44,9 +44,20 @@ const getNearby = Joi.object({
         }),
 }).unknown(false);
 
+const getInterventions = Joi.object({
+    statut: Joi.string().valid(
+        "EN_ATTENTE",
+        "AFFECTEE",
+        "EN_COURS",
+        "TERMINEE"
+    ),
+    secteur: objectIdSchema,
+}).unknown(false);
+
 module.exports = {
   create,
   getById,
   addNote,
   getNearby,
+  getInterventions,
 };
