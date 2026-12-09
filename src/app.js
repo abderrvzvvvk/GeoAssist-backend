@@ -6,6 +6,8 @@ const errorHandler = require("./middlewares/errorHandler")
 const authRoutes = require("./routes/auth.routes");
 const secteurRoutes = require("./routes/secteur.routes");
 const siteRoutes = require("./routes/site.routes");
+const interventionRoutes = require("./routes/intervention.routes");
+const technicienRoutes = require("./routes/technicien.routes");
 
 const app = express();
 
@@ -34,6 +36,12 @@ app.use("/api/secteurs", secteurRoutes);
 
 // site route
 app.use("/api/sites", siteRoutes);
+
+// intervention route
+app.use("/api/interventions", interventionRoutes);
+
+// route technicien
+app.use("/api/techniciens", technicienRoutes);
 
 // Global Error Handler
 app.use(errorHandler);
