@@ -46,5 +46,15 @@ router.patch(
     interventionController.finish
 );
 
+router.post(
+    "/:id/notes",
+    authorizeRole("client", "technicien"),
+    validate({
+        params: interventionValidator.getById,
+        body: interventionValidator.addNote,
+    }),
+    interventionController.addNote
+);
+
 
 module.exports = router;
