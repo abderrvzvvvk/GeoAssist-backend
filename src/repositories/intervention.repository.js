@@ -145,6 +145,13 @@ const findHistoryById = async (id) => {
         .populate("historique.modifiePar", "name role");
 };
 
+const findActiveByTechnicien = async (technicienId) => {
+    return await Intervention.findOne({
+        technicien: technicienId,
+        statut: { $in: ["AFFECTEE", "EN_COURS"] },
+    });
+};
+
 
 module.exports = {
     create,
@@ -156,6 +163,7 @@ module.exports = {
     start,
     finish,
     addNote,
-    findHistoryById
+    findHistoryById,
+    findActiveByTechnicien,
 
 };
