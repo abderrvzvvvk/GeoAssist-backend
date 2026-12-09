@@ -7,19 +7,19 @@ const create = async (interventionData) => {
 
 const findById = async (id) => {
     return await Intervention.findById(id)
-        .populate("client", "nom email telephone")
+        .populate("client", "name email telephone")
         .populate("site")
         .populate("secteur")
-        .populate("technicien", "nom email telephone")
-        .populate("historique.modifiePar", "nom role")
-        .populate("notes.auteur", "nom role");
+        .populate("technicien", "name email telephone")
+        .populate("historique.modifiePar", "name role")
+        .populate("notes.auteur", "name role");
 };
 
 const findByClient = async (clientId) => {
     return await Intervention.find({ client: clientId })
         .populate("site")
         .populate("secteur")
-        .populate("technicien", "nom email telephone")
+        .populate("technicien", "name email telephone")
         .sort({ dateCreation: -1 });
 };
 
@@ -31,7 +31,7 @@ const findPending = async (secteurId) => {
     })
         .populate("site")
         .populate("secteur")
-        .populate("client", "nom telephone")
+        .populate("client", "name telephone")
         .sort({ dateCreation: 1 });
 };
 
@@ -134,9 +134,15 @@ const addNote = async (interventionId, noteData) => {
             runValidators: true,
         }
     )
-        .populate("client", "nom email telephone")
-        .populate("technicien", "nom email telephone")
-        .populate("notes.auteur", "nom role");
+        .populate("client", "name email telephone")
+        .populate("technicien", "name email telephone")
+        .populate("notes.auteur", "name role");
+};
+
+const findHistoryById = async (id) => {
+    return await Intervention.findById(id)
+        .select("historique")
+        .populate("historique.modifiePar", "name role");
 };
 
 
@@ -149,6 +155,7 @@ module.exports = {
     takeCharge,
     start,
     finish,
-    addNote
+    addNote,
+    findHistoryById
 
 };
