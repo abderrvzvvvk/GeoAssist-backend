@@ -33,8 +33,20 @@ const addNote = Joi.object({
         }),
 });
 
+const getNearby = Joi.object({
+    radius: Joi.number()
+        .positive()
+        .required()
+        .messages({
+            "number.base": "Le rayon doit être un nombre",
+            "number.positive": "Le rayon doit être positif",
+            "any.required": "Le rayon est obligatoire",
+        }),
+}).unknown(false);
+
 module.exports = {
   create,
   getById,
-  addNote
+  addNote,
+  getNearby,
 };
