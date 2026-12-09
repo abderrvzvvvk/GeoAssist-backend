@@ -19,7 +19,22 @@ const getById = Joi.object({
   id: objectIdSchema.required(),
 });
 
+const addNote = Joi.object({
+    contenu: Joi.string()
+        .trim()
+        .min(1)
+        .max(1000)
+        .required()
+        .messages({
+            "string.empty": "Le contenu de la note est obligatoire",
+            "string.min": "La note doit contenir au moins 1 caractère",
+            "string.max": "La note ne doit pas dépasser 1000 caractères",
+            "any.required": "Le contenu de la note est obligatoire",
+        }),
+});
+
 module.exports = {
   create,
   getById,
+  addNote
 };
