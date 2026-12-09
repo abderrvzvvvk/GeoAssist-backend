@@ -42,7 +42,9 @@ router.get(
 router.patch(
     "/:id/prise-en-charge",
     authorizeRole("technicien"),
-    validate({ params: interventionValidator.getById }),
+    validate({
+        params: interventionValidator.getById,
+    }),
     interventionController.takeCharge
 );
 
