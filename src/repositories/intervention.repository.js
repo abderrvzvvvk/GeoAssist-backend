@@ -152,6 +152,44 @@ const findActiveByTechnicien = async (technicienId) => {
     });
 };
 
+const findNearby = async (position, radius) => {
+    const interventions = await Intervention.aggregate([
+        {
+            $geoNear: {
+                near: position,
+                distanceField: "distance",
+                maxDistance: radius * 1000,
+                spherical: true,
+                query: {
+                    statut: "EN_ATTENTE",
+                    technicien: null,
+                },
+            },
+        },
+        {
+            $limit: 5,
+        },
+        {
+            $addFields: {
+                distanceKm: {
+                    $divide: ["$distance", 1000],
+                },
+            },
+        },
+        {
+            $project: {
+                distance: 0,
+            },
+        },
+    ]);
+
+    return await Intervention.populate(interventions, [
+        { path: "client", select: "name telephone" },
+        { path: "site" },
+        { path: "secteur" },
+    ]);
+};
+
 
 module.exports = {
     create,
@@ -165,5 +203,6 @@ module.exports = {
     addNote,
     findHistoryById,
     findActiveByTechnicien,
+    findNearby,
 
 };
