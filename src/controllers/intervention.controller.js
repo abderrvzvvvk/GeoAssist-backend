@@ -139,6 +139,24 @@ const getHistory = async (req, res, next) => {
     }
 };
 
+const getNearbyInterventions = async (req, res, next) => {
+    try {
+        const interventions =
+            await interventionService.getNearbyInterventions(
+                req.user._id,
+                Number(req.query.radius)
+            );
+
+        return res.status(200).json({
+            success: true,
+            message: "Interventions proches récupérées avec succès",
+            data: interventions,
+        });
+    } catch (error) {
+        next(error);
+    }
+};
+
 
 module.exports = {
     create,
@@ -148,5 +166,6 @@ module.exports = {
     start,
     finish,
     addNote,
-    getHistory
+    getHistory,
+    getNearbyInterventions,
 };
