@@ -277,6 +277,14 @@ const addNote = async (interventionId, userId, role, contenu) => {
         throw error;
     }
 
+    if (intervention.statut === "TERMINEE") {
+        const error = new Error(
+            "Impossible d'ajouter une note à une intervention terminée"
+        );
+        error.statusCode = 409;
+        throw error;
+    }
+
     return await interventionRepository.addNote(interventionId, {
         contenu,
         auteur: userId,
