@@ -102,6 +102,25 @@ const finish = async (req, res, next) => {
     }
 };
 
+const addNote = async (req, res, next) => {
+    try {
+        const intervention = await interventionService.addNote(
+            req.params.id,
+            req.user._id,
+            req.user.role,
+            req.body.contenu
+        );
+
+        res.status(200).json({
+            success: true,
+            message: "Note ajoutée avec succès",
+            data: intervention,
+        });
+    } catch (error) {
+        next(error);
+    }
+};
+
 
 module.exports = {
     create,
@@ -109,5 +128,6 @@ module.exports = {
     getById,
     takeCharge,
     start,
-    finish
+    finish,
+    addNote
 };
