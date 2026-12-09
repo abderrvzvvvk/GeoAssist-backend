@@ -121,6 +121,24 @@ const addNote = async (req, res, next) => {
     }
 };
 
+const getHistory = async (req, res, next) => {
+    try {
+        const historique = await interventionService.getHistory(
+            req.params.id,
+            req.user._id,
+            req.user.role
+        );
+
+        res.status(200).json({
+            success: true,
+            message: "Historique récupéré avec succès",
+            data: historique,
+        });
+    } catch (error) {
+        next(error);
+    }
+};
+
 
 module.exports = {
     create,
@@ -129,5 +147,6 @@ module.exports = {
     takeCharge,
     start,
     finish,
-    addNote
+    addNote,
+    getHistory
 };
