@@ -158,6 +158,52 @@ const finish = async (interventionId, technicienId) => {
     return intervention;
 };
 
+const addNote = async (interventionId, userId, role, contenu) => {
+    if (!mongoose.isValidObjectId(interventionId)) {
+        const error = new Error("Identifiant de l'intervention invalide");
+        error.statusCode = 400;
+        throw error;
+    }
+
+    const intervention = await interventionRepository.findById(interventionId);
+
+    if (!intervention) {
+        const error = new Error("Intervention introuvable");
+        error.statusCode = 404;
+        throw error;
+    }
+
+    if (
+        role === "client" &&
+        intervention.client._id.toString() !== userId.toString()
+    ) {
+        const error = new Error("Vous n'êtes pas autorisé à ajouter une note");
+        error.statusCode = 403;
+        throw error;
+    }
+
+    if (
+        role === "technicien" &&
+        (!intervention.technicien ||
+            intervention.technicien._id.toString() !== userId.toString())
+    ) {
+        const error = new Error("Vous n'êtes pas autorisé à ajouter une note");
+        error.statusCode = 403;
+        throw error;
+    }
+
+    if (!["client", "technicien"].includes(role)) {
+        const error = new Error("Rôle non autorisé");
+        error.statusCode = 403;
+        throw error;
+    }
+
+    return await interventionRepository.addNote(interventionId, {
+        contenu,
+        auteur: userId,
+    });
+};
+
 
 module.exports = {
     create,
@@ -165,5 +211,6 @@ module.exports = {
     getById,
     takeCharge,
     start,
-    finish
+    finish,
+    addNote
 };
