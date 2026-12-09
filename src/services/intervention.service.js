@@ -311,9 +311,10 @@ const getNearbyInterventions = async (technicienId, radius) => {
     if (
         typeof radius !== "number" ||
         !Number.isFinite(radius) ||
-        radius <= 0
+        radius < 0.1 ||
+        radius > 50
     ) {
-        const error = new Error("Le rayon de recherche doit être un nombre positif");
+        const error = new Error("Le rayon doit être compris entre 0.1 et 50 km");
         error.statusCode = 400;
         throw error;
     }
