@@ -8,6 +8,7 @@ const secteurRoutes = require("./routes/secteur.routes");
 const siteRoutes = require("./routes/site.routes");
 const interventionRoutes = require("./routes/intervention.routes");
 const technicienRoutes = require("./routes/technicien.routes");
+const statisticsRoutes = require("./routes/statistics.routes");
 
 const app = express();
 
@@ -42,6 +43,9 @@ app.use("/api/interventions", interventionRoutes);
 
 // route technicien
 app.use("/api/techniciens", technicienRoutes);
+
+// statistics route
+app.use("/api/statistiques", statisticsRoutes);
 
 // Global Error Handler
 app.use(errorHandler);
