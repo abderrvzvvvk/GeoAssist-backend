@@ -244,6 +244,64 @@ const getHistory = async (interventionId, userId, role) => {
     return intervention.historique;
 };
 
+const getNearbyInterventions = async (technicienId, radius) => {
+    if (!mongoose.isValidObjectId(technicienId)) {
+        const error = new Error("Identifiant du technicien invalide");
+        error.statusCode = 400;
+        throw error;
+    }
+
+    if (
+        typeof radius !== "number" ||
+        !Number.isFinite(radius) ||
+        radius <= 0
+    ) {
+        const error = new Error("Le rayon de recherche doit être un nombre positif");
+        error.statusCode = 400;
+        throw error;
+    }
+
+    const technicien = await userRepository.findById(technicienId);
+
+    if (!technicien || technicien.role !== "technicien") {
+        const error = new Error("Technicien introuvable");
+        error.statusCode = 404;
+        throw error;
+    }
+
+    if (!technicien.availability) {
+        const error = new Error(
+            "Vous devez être disponible pour rechercher des interventions"
+        );
+        error.statusCode = 403;
+        throw error;
+    }
+
+    if (!technicien.lastPosition) {
+        const error = new Error(
+            "Vous devez enregistrer votre position avant de rechercher des interventions"
+        );
+        error.statusCode = 403;
+        throw error;
+    }
+
+    const activeIntervention =
+        await interventionRepository.findActiveByTechnicien(technicienId);
+
+    if (activeIntervention) {
+        const error = new Error(
+            "Vous avez déjà une intervention en cours de traitement"
+        );
+        error.statusCode = 409;
+        throw error;
+    }
+
+    return await interventionRepository.findNearby(
+        technicien.lastPosition,
+        radius
+    );
+};
+
 
 module.exports = {
     create,
@@ -253,5 +311,6 @@ module.exports = {
     start,
     finish,
     addNote,
-    getHistory
+    getHistory,
+    getNearbyInterventions,
 };
