@@ -190,6 +190,15 @@ const findNearby = async (position, radius) => {
     ]);
 };
 
+const findByFilters = async (filters) => {
+    return await Intervention.find(filters)
+        .populate("client", "name email telephone")
+        .populate("site")
+        .populate("secteur")
+        .populate("technicien", "name email telephone")
+        .sort({ dateCreation: -1 });
+};
+
 
 module.exports = {
     create,
@@ -204,5 +213,6 @@ module.exports = {
     findHistoryById,
     findActiveByTechnicien,
     findNearby,
+    findByFilters,
 
 };
