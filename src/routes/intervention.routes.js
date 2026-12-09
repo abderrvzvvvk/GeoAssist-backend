@@ -19,6 +19,13 @@ router.post(
 );
 
 router.get(
+    "/proches",
+    authorizeRole("technicien"),
+    validate({ query: interventionValidator.getNearby }),
+    interventionController.getNearbyInterventions
+);
+
+router.get(
     "/:id",
     authorizeRole("client", "technicien"),
     validate({ params: interventionValidator.getById }),
