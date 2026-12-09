@@ -2,6 +2,7 @@
 const mongoose = require("mongoose");
 const interventionRepository = require("../repositories/intervention.repository");
 const siteRepository = require("../repositories/site.repository");
+const userRepository = require("../repositories/user.repository");
 
 const create = async (clientId, interventionData) => {
     if (!mongoose.isValidObjectId(clientId)) {
@@ -90,26 +91,55 @@ const getById = async (interventionId, userId, role) => {
 
 
 const takeCharge = async (interventionId, technicienId) => {
-    if (!mongoose.isValidObjectId(interventionId)) {
-        const error = new Error("Identifiant de l'intervention invalide");
-        error.statusCode = 400;
-        throw error;
-    }
+  if (!mongoose.isValidObjectId(interventionId)) {
+    const error = new Error("Identifiant de l'intervention invalide");
+    error.statusCode = 400;
+    throw error;
+  }
 
-    const intervention = await interventionRepository.takeCharge(
-        interventionId,
-        technicienId
+  const technicien = await userRepository.findById(technicienId);
+
+  if (!technicien || technicien.role !== "technicien") {
+    const error = new Error("Technicien introuvable");
+    error.statusCode = 404;
+    throw error;
+  }
+
+  if (!technicien.availability) {
+    const error = new Error("Vous devez être disponible pour prendre une intervention");
+    error.statusCode = 403;
+    throw error;
+  }
+
+  if (!technicien.lastPosition) {
+    const error = new Error("Vous devez enregistrer votre position avant de prendre une intervention");
+    error.statusCode = 403;
+    throw error;
+  }
+
+  const activeIntervention =
+    await interventionRepository.findActiveByTechnicien(technicienId);
+
+  if (activeIntervention) {
+    const error = new Error("Vous avez déjà une intervention en cours de traitement");
+    error.statusCode = 409;
+    throw error;
+  }
+
+  const intervention = await interventionRepository.takeCharge(
+    interventionId,
+    technicienId
+  );
+
+  if (!intervention) {
+    const error = new Error(
+      "Intervention introuvable ou déjà prise en charge"
     );
+    error.statusCode = 409;
+    throw error;
+  }
 
-    if (!intervention) {
-        const error = new Error(
-            "Intervention introuvable ou déjà prise en charge"
-        );
-        error.statusCode = 409;
-        throw error;
-    }
-
-    return intervention;
+  return intervention;
 };
 
 const start = async (interventionId, technicienId) => {
