@@ -8,7 +8,7 @@ const create = async (siteData) => {
 const findById = async (id) => {
   return await Site.findById(id)
     .populate("secteur")
-    .populate("client", "nom email telephone");
+    .populate("client", "name email telephone");
 };
 
 const findByClient = async (clientId) => {
@@ -27,7 +27,7 @@ const updateById = async (id, clientId, updateData) => {
     }
   )
     .populate("secteur")
-    .populate("client", "nom email telephone");
+    .populate("client", "name email telephone");
 };
 
 module.exports = {
