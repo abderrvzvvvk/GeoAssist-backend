@@ -10,6 +10,13 @@ const router = express.Router();
 
 router.use(authenticate);
 
+router.get(
+    "/",
+    authorizeRole("client", "technicien"),
+    validate({ query: interventionValidator.getInterventions }),
+    interventionController.getInterventions
+);
+
 
 router.post(
     "/",
