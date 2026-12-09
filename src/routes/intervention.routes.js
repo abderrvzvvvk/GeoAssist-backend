@@ -56,5 +56,14 @@ router.post(
     interventionController.addNote
 );
 
+router.get(
+    "/:id/historique",
+    authorizeRole("client", "technicien"),
+    validate({
+        params: interventionValidator.getById,
+    }),
+    interventionController.getHistory
+);
+
 
 module.exports = router;
