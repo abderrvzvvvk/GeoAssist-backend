@@ -121,6 +121,24 @@ const finish = async (id, technicienId) => {
     );
 };
 
+const addNote = async (interventionId, noteData) => {
+    return await Intervention.findByIdAndUpdate(
+        interventionId,
+        {
+            $push: {
+                notes: noteData,
+            },
+        },
+        {
+            new: true,
+            runValidators: true,
+        }
+    )
+        .populate("client", "nom email telephone")
+        .populate("technicien", "nom email telephone")
+        .populate("notes.auteur", "nom role");
+};
+
 
 module.exports = {
     create,
@@ -130,6 +148,7 @@ module.exports = {
     updateById,
     takeCharge,
     start,
-    finish
+    finish,
+    addNote
 
 };
