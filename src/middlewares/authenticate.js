@@ -3,7 +3,6 @@ const userRepository = require("../repositories/user.repository");
 
 const authenticate = async (req, res, next) => {
   try {
-    // 1. Récupérer le token depuis le cookie
     const token = req.cookies?.token;
 
     if (!token) {
@@ -12,10 +11,8 @@ const authenticate = async (req, res, next) => {
       throw error;
     }
 
-    // 2. Vérifier le JWT
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
 
-    // 3. Récupérer l'utilisateur depuis MongoDB
     const user = await userRepository.findById(decoded.id);
 
     if (!user) {
@@ -24,7 +21,6 @@ const authenticate = async (req, res, next) => {
       throw error;
     }
 
-    // 4. Attacher l'utilisateur à la requête
     req.user = user;
 
     next();
