@@ -53,4 +53,23 @@ describe("interventionService.takeCharge", () => {
 
         expect(interventionRepository.takeCharge).not.toHaveBeenCalled();
     });
+
+    test("ne doit pas clôturer une intervention encore affectée", async () => {
+        const interventionId = "507f1f77bcf86cd799439011";
+        const technicienId = "507f1f77bcf86cd799439012";
+
+        interventionRepository.finish.mockResolvedValue(null);
+
+        await expect(
+            interventionService.finish(interventionId, technicienId)
+        ).rejects.toMatchObject({
+            statusCode: 409,
+        });
+
+        expect(interventionRepository.finish).toHaveBeenCalledWith(
+            interventionId,
+            technicienId
+        );
+    });
+
 });
