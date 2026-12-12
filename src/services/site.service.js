@@ -2,6 +2,7 @@
 const mongoose = require("mongoose");
 const siteRepository = require("../repositories/site.repository");
 const secteurRepository = require("../repositories/secteur.repository");
+const booleanPointInPolygon = require("@turf/boolean-point-in-polygon").default;
 
 const create = async (clientId, siteData) => {
   if (!mongoose.isValidObjectId(clientId)) {
@@ -15,6 +16,24 @@ const create = async (clientId, siteData) => {
   if (!secteur || !secteur.actif) {
     const error = new Error("Secteur introuvable ou inactif");
     error.statusCode = 404;
+    throw error;
+  }
+
+  const point = {
+    type: "Point",
+    coordinates: siteData.position.coordinates,
+  };
+
+  const isInside = booleanPointInPolygon(
+    point,
+    secteur.limites
+  );
+
+  if (!isInside) {
+    const error = new Error(
+      "La position choisie se trouve en dehors du secteur sélectionné"
+    );
+    error.statusCode = 400;
     throw error;
   }
 

@@ -1,4 +1,4 @@
-
+const mongoose = require("mongoose");
 const Intervention = require("../models/Intervention");
 
 const create = async (interventionData) => {
@@ -200,10 +200,11 @@ const findByFilters = async (filters) => {
 };
 
 const getStatisticsByClient = async (clientId, dateDebut, dateFin) => {
+    const clientObjectId = new mongoose.Types.ObjectId(clientId);
     const result = await Intervention.aggregate([
         {
             $match: {
-                client: clientId,
+                client: clientObjectId,
                 dateCreation: {
                     $gte: dateDebut,
                     $lte: dateFin,
@@ -212,7 +213,8 @@ const getStatisticsByClient = async (clientId, dateDebut, dateFin) => {
         },
         {
             $group: {
-                _id: null,
+                _id: "$secteur",
+
                 total: { $sum: 1 },
 
                 enAttente: {
@@ -238,28 +240,67 @@ const getStatisticsByClient = async (clientId, dateDebut, dateFin) => {
                         $cond: [{ $eq: ["$statut", "TERMINEE"] }, 1, 0],
                     },
                 },
+
+                delaiMoyenResolution: {
+                    $avg: {
+                        $cond: [
+                            {
+                                $and: [
+                                    { $eq: ["$statut", "TERMINEE"] },
+                                    { $ne: ["$dateDebut", null] },
+                                    { $ne: ["$dateFin", null] },
+                                ],
+                            },
+                            {
+                                $divide: [
+                                    { $subtract: ["$dateFin", "$dateDebut"] },
+                                    60000,
+                                ],
+                            },
+                            null,
+                        ],
+                    },
+                },
+            },
+        },
+        {
+            $lookup: {
+                from: "secteurs",
+                localField: "_id",
+                foreignField: "_id",
+                as: "secteur",
+            },
+        },
+        {
+            $unwind: {
+                path: "$secteur",
+                preserveNullAndEmptyArrays: true,
             },
         },
         {
             $project: {
                 _id: 0,
+                secteur: {
+                    $ifNull: ["$secteur.libelle", "Secteur supprimé"],
+                },
                 total: 1,
                 enAttente: 1,
                 affectees: 1,
                 enCours: 1,
                 terminees: 1,
+                delaiMoyenResolution: 1,
+            },
+        },
+        {
+            $sort: {
+                secteur: 1,
             },
         },
     ]);
 
-    return result[0] || {
-        total: 0,
-        enAttente: 0,
-        affectees: 0,
-        enCours: 0,
-        terminees: 0,
-    };
+    return result;
 };
+
 
 
 module.exports = {
